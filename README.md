@@ -112,3 +112,7 @@ exact home or street address.
 
 The free ipwho.is service is rate-limited. If lookups start failing, wait a moment and
 try again, or set `VITE_IP_API_BASE` to your own proxy.
+
+
+## Click to visit site 
+https://shri512.github.io/IPScope/
