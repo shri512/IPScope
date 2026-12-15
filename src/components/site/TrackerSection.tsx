@@ -1,4 +1,5 @@
-import { ArrowRight, Crosshair, Database, Fingerprint, History, MapPin } from "lucide-react";
+
+import { ArrowRight, Crosshair, Database, History, MapPin } from "lucide-react";
 import { useIpLookup } from "../../hooks/useIpLookup";
 import { Disclaimer } from "../Disclaimer";
 import { HistoryPanel } from "../HistoryPanel";
@@ -15,10 +16,6 @@ const SAMPLE_IPS = [
   { label: "IPv6 sample", ip: "2606:4700:4700::1111" },
 ];
 
-/**
- * The live tracker. This is the app's original lookup experience wrapped in the
- * marketing shell — same hook, same API client, same map, same history storage.
- */
 export function TrackerSection() {
   const {
     query,
@@ -70,7 +67,6 @@ export function TrackerSection() {
 
         <Reveal delay={80}>
           <div className="panel panel-glow overflow-hidden">
-            {/* terminal-ish toolbar */}
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.06] bg-black/25 px-4 py-3 sm:px-5">
               <div className="flex items-center gap-2.5">
                 <span className="flex gap-1.5">
@@ -82,26 +78,7 @@ export function TrackerSection() {
                   ipscope — resolver
                 </span>
               </div>
-              <div className="flex items-center gap-1.5 font-mono text-[0.66rem] tracking-wide text-slate-500">
-                <Fingerprint className="h-3 w-3 text-cyan-400/70" />
-                ipwho.is · https · no key
-              </div>
-            </div>
-
-            <div className="p-4 sm:p-6">
-              <SearchBar
-                query={query}
-                isLoading={isLoading}
-                onQueryChange={setQuery}
-                onSearch={search}
-                onMyIp={lookupMine}
-              />
-
-              {/* quick samples */}
-              <div className="mt-3 flex flex-wrap items-center gap-2">
-                <span className="text-[0.68rem] tracking-wide text-slate-500 uppercase">
-                  Try
-                </span>
+              <div className="flex flex-wrap gap-2">
                 {SAMPLE_IPS.map((sample) => (
                   <button
                     key={sample.ip}
@@ -115,12 +92,22 @@ export function TrackerSection() {
                   </button>
                 ))}
               </div>
+            </div>
+
+            <div className="p-4 sm:p-6">
+              <SearchBar
+                query={query}
+                isLoading={isLoading}
+                onQueryChange={setQuery}
+                onSearch={search}
+                onMyIp={lookupMine}
+              />
 
               <div className="mt-5">
                 <StatusBanner error={error} isEmpty={!result && !isLoading && !error} />
               </div>
 
-              {isLoading && (
+              {isLoading && !result && (
                 <div className="mt-5 grid place-items-center rounded-2xl border border-white/[0.06] bg-black/20 py-16">
                   <div className="relative">
                     <div className="h-11 w-11 animate-spin rounded-full border-2 border-cyan-300/15 border-t-cyan-300" />
@@ -132,17 +119,19 @@ export function TrackerSection() {
                 </div>
               )}
 
-              {!isLoading && result && (
+              {(result || isLoading) && (
                 <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_286px]">
                   <div className="flex min-w-0 flex-col gap-5">
-                    <ResultCards result={result} />
-                    <IpMap result={result} />
+                    {result && <ResultCards result={result} />}
+                    <IpMap result={result} isLoading={isLoading} />
                   </div>
-                  <HistoryPanel
-                    history={history}
-                    onSelect={(ip) => void replay(ip)}
-                    onClear={resetHistory}
-                  />
+                  {history.length > 0 && (
+                    <HistoryPanel
+                      history={history}
+                      onSelect={(ip) => void replay(ip)}
+                      onClear={resetHistory}
+                    />
+                  )}
                 </div>
               )}
 
